@@ -1,0 +1,8 @@
+[run]
+branch = True
+include = heuristic.py
+
+[report]
+# The demo at the bottom of the file is not part of the algorithm.
+exclude_also =
+    if __name__ == .__main__.:

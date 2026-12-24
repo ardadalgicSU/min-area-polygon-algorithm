@@ -1,9 +1,16 @@
-"""Functional tests of the heuristic. Run: python3 -m unittest -v test_heuristic"""
+"""Functional tests of the heuristic (black box and white box).
+
+Run the tests:     python3 -m unittest -v test_heuristic
+Branch coverage:   python3 -m coverage run -m unittest test_heuristic
+                   python3 -m coverage report -m      (settings: .coveragerc)
+"""
 import unittest
 from itertools import permutations, product
 
+from brute_force import brute_force
 from geometry import area, generate, is_simple
 from heuristic import monotone_dp, refined_dp, rotated_dp
+from instances import instances
 
 
 def smallest_monotone_area(points):
@@ -86,8 +93,25 @@ class HeuristicTest(unittest.TestCase):
         self.assertEqual(optimal_area(points), 8)
         self.assertGreater(area(refined_dp(points)), 8)
 
+    def test_against_brute_force(self):
+        for n in (4, 5, 6, 7):
+            for seed, points in instances(n):
+                with self.subTest(n=n, seed=seed):
+                    _, best = brute_force(points)
+                    self.assertEqual(best, optimal_area(points))
+                    self.assertGreaterEqual(area(refined_dp(points)), best)
+
     def test_large(self):
         self.check_valid(generate(300, seed=1))
+
+    # --- white box: branches that the tests above do not reach ---
+    def test_invalid_parameters(self):
+        points = [(0, 0), (4, 0), (0, 3)]
+        with self.assertRaises(ValueError):
+            rotated_dp(points, D=0)
+        for bad in ({"coarse": 0}, {"top": -1}, {"fine": -1}):
+            with self.assertRaises(ValueError):
+                refined_dp(points, **bad)
 
 
 if __name__ == "__main__":
